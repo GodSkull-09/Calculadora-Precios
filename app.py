@@ -191,7 +191,7 @@ DEFAULT_PRESETS = {
     "Breathedivinity":     {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.55},
     "Controlled Insanity": {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.70},
     "Darc Sport":          {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.65},
-    "Dfyne":               {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.50},
+    "Dfyne":               {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.55},
 }
 
 
