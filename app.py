@@ -186,12 +186,12 @@ PARAMS = ["descuento", "impuesto", "tasa_cambio", "costo_envio", "margen_gananci
 
 # presets que vienen por defecto
 DEFAULT_PRESETS = {
-    "YoungLA":             {"descuento": 15.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.70},
-    "Gymshark":            {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.70},
-    "Breathedivinity":     {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.55},
-    "Controlled Insanity": {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.70},
-    "Darc Sport":          {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.65},
-    "Dfyne":               {"descuento": 10.0, "impuesto": 1.093, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.55},
+    "YoungLA":             {"descuento": 15.0, "impuesto": 1.0825, "tasa_cambio": 18.6, "costo_envio": 80.0, "margen_ganancia": 1.70},
+    "Gymshark":            {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.70},
+    "Breathedivinity":     {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.55},
+    "Controlled Insanity": {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.70},
+    "Darc Sport":          {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.65},
+    "Dfyne":               {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.55},
 }
 
 
@@ -330,7 +330,7 @@ with st.sidebar:
         "Descuento Aplicado (%)", step=1.0, min_value=0.0, max_value=100.0, key="descuento",
     )
     impuesto = st.number_input(
-        "Multiplicador de Impuesto", step=0.001, min_value=1.0, format="%.3f", key="impuesto",
+        "Multiplicador de Impuesto", step=0.0001, min_value=1.0, format="%.4f", key="impuesto",
     )
     tasa_cambio = st.number_input(
         "Tasa de Cambio (USD → MXN)", step=0.5, min_value=1.0, key="tasa_cambio",
@@ -432,7 +432,7 @@ if precio_dolares > 0:
             '<table class="uq-steps">'
             f'<tr><td>1 · Precio original</td><td>${precio_dolares:,.2f} USD</td></tr>'
             f'<tr><td>2 · Descuento ({porcentaje_descuento:g}%)</td><td>−${monto_descuento_usd:,.2f} → ${precio_con_descuento:,.2f} USD</td></tr>'
-            f'<tr><td>3 · Impuesto (×{impuesto:.3f})</td><td>${precio_con_impuesto:,.2f} USD</td></tr>'
+            f'<tr><td>3 · Impuesto (×{impuesto:.4f})</td><td>${precio_con_impuesto:,.2f} USD</td></tr>'
             f'<tr><td>4 · Conversión (×{tasa_cambio:g} MXN)</td><td>${precio_pesos:,.2f} MXN</td></tr>'
             f'<tr><td>5 · Envío (+${costo_envio:g})</td><td>${precio_con_envio:,.2f} MXN</td></tr>'
             f'<tr><td>6 · Margen (×{margen_ganancia:.2f})</td><td>${precio_final:,.2f} MXN</td></tr>'

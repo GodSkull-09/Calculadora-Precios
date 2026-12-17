@@ -47,7 +47,7 @@ Para cada preset, partiendo del precio en USD:
 | Paso | Operación |
 |------|-----------|
 | 1 | `precio − descuento%`  → X |
-| 2 | `X × impuesto` (ej. 1.093) → Y |
+| 2 | `X × impuesto` (ej. 1.0825) → Y |
 | 3 | `Y × tasa de cambio` (ej. 18.0) → Z |
 | 4 | `Z + envío` (ej. 80) → A |
 | 5 | `A × margen` (ej. 1.70) → **Total final (MXN)** |
