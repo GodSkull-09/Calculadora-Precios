@@ -3,6 +3,8 @@ import json
 import os
 import base64
 
+import fix
+
 # ---------------------------------------------------------------------------
 # Rutas y configuracion de la pagina
 # ---------------------------------------------------------------------------
@@ -182,16 +184,18 @@ st.markdown(
 # ---------------------------------------------------------------------------
 
 # parametros que define cada preset
-PARAMS = ["descuento", "impuesto", "tasa_cambio", "costo_envio", "margen_ganancia"]
+# (el dolar ya no es parte del preset: sale del FIX de Banxico; un presets.json
+# viejo que aun traiga "tasa_cambio" se acepta y esa llave se ignora)
+PARAMS = ["descuento", "impuesto", "costo_envio", "margen_ganancia"]
 
 # presets que vienen por defecto
 DEFAULT_PRESETS = {
-    "YoungLA":             {"descuento": 15.0, "impuesto": 1.0825, "tasa_cambio": 18.6, "costo_envio": 80.0, "margen_ganancia": 1.70},
-    "Gymshark":            {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.70},
-    "Breathedivinity":     {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.55},
-    "Controlled Insanity": {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.70},
-    "Darc Sport":          {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.65},
-    "Dfyne":               {"descuento": 10.0, "impuesto": 1.0825, "tasa_cambio": 18.0, "costo_envio": 80.0, "margen_ganancia": 1.55},
+    "YoungLA":             {"descuento": 15.0, "impuesto": 1.0825, "costo_envio": 80.0, "margen_ganancia": 1.70},
+    "Gymshark":            {"descuento": 10.0, "impuesto": 1.0825, "costo_envio": 80.0, "margen_ganancia": 1.70},
+    "Breathedivinity":     {"descuento": 10.0, "impuesto": 1.0825, "costo_envio": 80.0, "margen_ganancia": 1.55},
+    "Controlled Insanity": {"descuento": 10.0, "impuesto": 1.0825, "costo_envio": 80.0, "margen_ganancia": 1.70},
+    "Darc Sport":          {"descuento": 10.0, "impuesto": 1.0825, "costo_envio": 80.0, "margen_ganancia": 1.65},
+    "Dfyne":               {"descuento": 10.0, "impuesto": 1.0825, "costo_envio": 80.0, "margen_ganancia": 1.55},
 }
 
 
@@ -205,7 +209,7 @@ def guardar_presets(presets):
 
 
 def _preset_valido(p):
-    """Un preset valido es un dict con los 5 parametros, todos numericos."""
+    """Un preset valido es un dict con los 4 parametros, todos numericos."""
     return isinstance(p, dict) and all(
         k in p and isinstance(p[k], (int, float)) and not isinstance(p[k], bool)
         for k in PARAMS
@@ -245,6 +249,24 @@ if "descuento" not in st.session_state:
     st.session_state["nombre_guardar"] = primer_nombre
 
 
+def poner_fix():
+    """Pone el FIX de Banxico en la casilla del dolar (callback o antes de crearla).
+    Si no hay FIX, la casilla queda en 0 y el precio frena hasta teclear el dolar."""
+    dato = fix.dolar_del_momento()
+    st.session_state["fix"] = dato
+    st.session_state["tasa_cambio"] = float(dato["tasa"]) if dato["tasa"] else 0.0
+    st.session_state["dolar_origen"] = "fix" if dato["tasa"] else "falta"
+
+
+def dolar_a_mano():
+    """El dueno tecleo el dolar en la casilla (on_change)."""
+    st.session_state["dolar_origen"] = "a mano"
+
+
+if "dolar_origen" not in st.session_state:
+    poner_fix()
+
+
 def aplicar_preset():
     """Carga los valores del preset elegido en los parametros (callback del selector)."""
     nombre = st.session_state["selector_preset"]
@@ -253,6 +275,7 @@ def aplicar_preset():
         for clave in PARAMS:
             st.session_state[clave] = float(preset[clave])
         st.session_state["nombre_guardar"] = nombre
+        poner_fix()
 
 
 def guardar_preset_actual():
@@ -280,6 +303,7 @@ def eliminar_preset_actual():
     st.session_state["nombre_guardar"] = nuevo
     for clave in PARAMS:
         st.session_state[clave] = float(st.session_state["presets"][nuevo][clave])
+    poner_fix()
     st.session_state["_aviso"] = ("success", f"Preset «{nombre}» eliminado.")
 
 
@@ -333,8 +357,13 @@ with st.sidebar:
         "Multiplicador de Impuesto", step=0.0001, min_value=1.0, format="%.4f", key="impuesto",
     )
     tasa_cambio = st.number_input(
-        "Tasa de Cambio (USD → MXN)", step=0.5, min_value=1.0, key="tasa_cambio",
+        "Tasa de Cambio (USD → MXN)", step=0.01, min_value=0.0, format="%.4f",
+        key="tasa_cambio", on_change=dolar_a_mano,
     )
+    st.button("Usar FIX de hoy", on_click=poner_fix)
+    _fix = st.session_state["fix"]
+    if st.session_state["dolar_origen"] == "falta" or _fix.get("aviso"):
+        st.caption(_fix.get("aviso") or "Teclea el dólar.")
     costo_envio = st.number_input(
         "Costo Fijo de Envío (MXN)", step=10.0, min_value=0.0, key="costo_envio",
     )
@@ -376,7 +405,19 @@ with st.container(border=True):
 # Calculo y resultados
 # ---------------------------------------------------------------------------
 
-if precio_dolares > 0:
+if precio_dolares > 0 and tasa_cambio <= 0:
+    st.markdown(
+        '<div class="uq-empty">Sin FIX de Banxico: teclea el dólar en la tasa de cambio para ver el cálculo.</div>',
+        unsafe_allow_html=True,
+    )
+
+elif precio_dolares > 0:
+
+    # de donde sale el dolar: FIX del dia o lo tecleado a mano
+    if st.session_state["dolar_origen"] == "a mano":
+        texto_dolar = fix.texto_a_mano(tasa_cambio)
+    else:
+        texto_dolar = st.session_state["fix"]["texto"] or f"FIX {tasa_cambio:.4f}"
 
     # 1. Descuento  -> 2. Impuesto -> 3. MXN -> 4. Envio -> 5. Margen
     monto_descuento_usd = precio_dolares * (porcentaje_descuento / 100)
@@ -395,7 +436,7 @@ if precio_dolares > 0:
         '<div class="uq-hero">'
         '<div class="uq-hero-label">Precio Final Sugerido</div>'
         f'<div class="uq-hero-value">${precio_final:,.2f}<span>MXN</span></div>'
-        f'<div class="uq-hero-sub">Costo base ${precio_con_envio:,.2f} &nbsp;·&nbsp; Margen ×{margen_ganancia:.2f} &nbsp;·&nbsp; {activo}</div>'
+        f'<div class="uq-hero-sub">Costo base ${precio_con_envio:,.2f} &nbsp;·&nbsp; Margen ×{margen_ganancia:.2f} &nbsp;·&nbsp; {activo} &nbsp;·&nbsp; {texto_dolar}</div>'
         "</div>",
         unsafe_allow_html=True,
     )
@@ -433,7 +474,7 @@ if precio_dolares > 0:
             f'<tr><td>1 · Precio original</td><td>${precio_dolares:,.2f} USD</td></tr>'
             f'<tr><td>2 · Descuento ({porcentaje_descuento:g}%)</td><td>−${monto_descuento_usd:,.2f} → ${precio_con_descuento:,.2f} USD</td></tr>'
             f'<tr><td>3 · Impuesto (×{impuesto:.4f})</td><td>${precio_con_impuesto:,.2f} USD</td></tr>'
-            f'<tr><td>4 · Conversión (×{tasa_cambio:g} MXN)</td><td>${precio_pesos:,.2f} MXN</td></tr>'
+            f'<tr><td>4 · Conversión (×{tasa_cambio:.4f} MXN · {texto_dolar})</td><td>${precio_pesos:,.2f} MXN</td></tr>'
             f'<tr><td>5 · Envío (+${costo_envio:g})</td><td>${precio_con_envio:,.2f} MXN</td></tr>'
             f'<tr><td>6 · Margen (×{margen_ganancia:.2f})</td><td>${precio_final:,.2f} MXN</td></tr>'
             "</table>",

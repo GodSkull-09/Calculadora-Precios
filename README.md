@@ -48,6 +48,19 @@ Para cada preset, partiendo del precio en USD:
 |------|-----------|
 | 1 | `precio − descuento%`  → X |
 | 2 | `X × impuesto` (ej. 1.0825) → Y |
-| 3 | `Y × tasa de cambio` (ej. 18.0) → Z |
+| 3 | `Y × dólar` (el FIX de Banxico del día, ej. 19.9660) → Z |
 | 4 | `Z + envío` (ej. 80) → A |
 | 5 | `A × margen` (ej. 1.70) → **Total final (MXN)** |
+
+## De dónde sale el dólar
+
+La casilla «Tasa de cambio» arranca con el FIX de Banxico del día (al abrir la
+calculadora y al cambiar de marca). Se lee con el mismo lector que el panel
+(`tipo_cambio.py` de `carga_odoo`), que guarda el último FIX bueno; la
+calculadora no guarda copia propia. Puedes teclear otro dólar: el desglose dice
+«Dólar a mano 20.0000». El botón «Usar FIX de hoy» regresa al FIX. Si no hay FIX
+(Banxico caído y sin uno reciente guardado, o no se encuentra el panel), la
+calculadora no da precio hasta que teclees el dólar.
+
+El panel se busca en `~/Desktop/UNIQUE ODOO/carga_odoo`; para otra carpeta usa la
+variable de entorno `PANEL_UNIQUE`. El dólar ya no se guarda en los presets.
