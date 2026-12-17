@@ -259,5 +259,25 @@ class ElFrenoDelDolar(unittest.TestCase):
         self.assertIn("Teclea el dólar", texto)
 
 
+
+class LosPresetsDeFabrica(unittest.TestCase):
+    """DEFAULT_PRESETS de app.py, leido sin importar Streamlit (ast)."""
+
+    def _presets(self):
+        import ast
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.py"), encoding="utf-8") as f:
+            arbol = ast.parse(f.read())
+        for nodo in arbol.body:
+            if isinstance(nodo, ast.Assign) and any(getattr(t, "id", "") == "DEFAULT_PRESETS" for t in nodo.targets):
+                return ast.literal_eval(nodo.value)
+        self.fail("app.py no trae DEFAULT_PRESETS")
+
+    def test_dfyne_va_con_margen_1_60(self):
+        # Dueño, 2026-12-17 (antes 1.55). Breathe no cambia: no se cotiza con la fórmula.
+        presets = self._presets()
+        self.assertEqual(presets["Dfyne"]["margen_ganancia"], 1.60)
+        self.assertEqual(presets["Breathedivinity"]["margen_ganancia"], 1.55)
+
+
 if __name__ == "__main__":
     unittest.main()
