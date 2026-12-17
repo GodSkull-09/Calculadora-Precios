@@ -55,12 +55,19 @@ Para cada preset, partiendo del precio en USD:
 ## De dónde sale el dólar
 
 La casilla «Tasa de cambio» arranca con el FIX de Banxico del día (al abrir la
-calculadora y al cambiar de marca). Se lee con el mismo lector que el panel
-(`tipo_cambio.py` de `carga_odoo`), que guarda el último FIX bueno; la
-calculadora no guarda copia propia. Puedes teclear otro dólar: el desglose dice
-«Dólar a mano 20.0000». El botón «Usar FIX de hoy» regresa al FIX. Si no hay FIX
-(Banxico caído y sin uno reciente guardado, o no se encuentra el panel), la
-calculadora no da precio hasta que teclees el dólar.
+calculadora y al cambiar de marca):
 
-El panel se busca en `~/Desktop/UNIQUE ODOO/carga_odoo`; para otra carpeta usa la
-variable de entorno `PANEL_UNIQUE`. El dólar ya no se guarda en los presets.
+- **En Streamlit Community Cloud** (donde vive la calculadora) lo lee directo
+  de la página de Banxico: el renglón más reciente con FIX de 15 a 30 pesos y de
+  3 días hábiles o menos. Le pregunta a lo más una vez por hora (y otra vez en
+  un día nuevo, con la hora de la Ciudad de México); no guarda nada en disco.
+- **En la Mac del panel** usa el mismo lector que el panel (`tipo_cambio.py` de
+  `carga_odoo`), que guarda el último FIX bueno. El panel se busca en
+  `~/Desktop/UNIQUE ODOO/carga_odoo`; para otra carpeta usa la variable de
+  entorno `PANEL_UNIQUE`.
+
+Puedes teclear otro dólar: el desglose dice «Dólar a mano 20.0000». Un dólar
+fuera de 15 a 30 pesos no cotiza y la calculadora dice por qué. El botón «Usar
+FIX de hoy» regresa al FIX. Si no hay FIX (Banxico no contesta), la casilla
+queda en 0 con el aviso «No pude leer el FIX de Banxico: teclea el dólar.» y no
+hay precio hasta que lo teclees. El dólar ya no se guarda en los presets.

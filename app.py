@@ -405,11 +405,11 @@ with st.container(border=True):
 # Calculo y resultados
 # ---------------------------------------------------------------------------
 
-if precio_dolares > 0 and tasa_cambio <= 0:
-    st.markdown(
-        '<div class="uq-empty">Sin FIX de Banxico: teclea el dólar en la tasa de cambio para ver el cálculo.</div>',
-        unsafe_allow_html=True,
-    )
+# El dolar de la casilla solo cotiza de 15 a 30 pesos (un 185 por 18.5 no). Con 0, «Sin FIX de Banxico» solo si
+# de verdad no hay FIX; si el dueno lo borro, se le pide teclearlo (fix.freno_del_dolar).
+freno_dolar = fix.freno_del_dolar(tasa_cambio, st.session_state["dolar_origen"])
+if precio_dolares > 0 and freno_dolar:
+    st.markdown(f'<div class="uq-empty">{freno_dolar}</div>', unsafe_allow_html=True)
 
 elif precio_dolares > 0:
 
